@@ -5,11 +5,8 @@ const User = require("../models/user.model");
 // Authentication Middleware
 
 async function checkForAuthentication(req, res, next) {
-    console.log("Cookies:", req.cookies);
     try {
-
         const token = req.cookies?.token;
-            console.log("Token:", token);
 
         if (!token) {
             req.user = null;
@@ -19,7 +16,6 @@ async function checkForAuthentication(req, res, next) {
         const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
         const user = await User.findById(decoded.id).select("-password");
-            console.log("User:", user);
 
         if (!user) {
             req.user = null;

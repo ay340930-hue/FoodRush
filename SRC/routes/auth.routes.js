@@ -5,6 +5,7 @@ const {
     registerUser,
     loginUser,
     getProfile,
+    getAuthCookieOptions,
 } = require("../Controllers/auth.controller");
 
 const {
@@ -20,10 +21,7 @@ router.post("/login", loginUser);
 
 // Logout
 router.post("/logout", (req, res) => {
-    res.clearCookie("token", {
-        httpOnly: true,
-        sameSite: "lax",
-    });
+    res.clearCookie("token", getAuthCookieOptions());
     return res.status(200).json({
         success: true,
         message: "Logged out successfully",

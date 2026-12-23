@@ -3,6 +3,21 @@ const User = require("../models/user.model");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 
+const isProduction = () =>
+    process.env.NODE_ENV === "production" ||
+    process.env.RENDER === "true";
+
+const getAuthCookieOptions = () => {
+    const production = isProduction();
+
+    return {
+        httpOnly: true,
+        secure: production,
+        sameSite: production ? "none" : "lax",
+        path: "/",
+    };
+};
+
 // ==========================
 // Register User
 // ==========================
@@ -61,9 +76,6 @@ const registerUser = async (req, res) => {
 // ==========================
 const loginUser = async (req, res) => {
     try {
-
-        console.log("Request Body:", req.body);
-
         const { email, password } = req.body;
 
         if (!email || !password) {
@@ -75,8 +87,6 @@ const loginUser = async (req, res) => {
 
         // Find user
         const user = await User.findOne({ email });
-
-        console.log("User Found:", user);
 
         if (!user) {
             return res.status(400).json({
@@ -90,8 +100,6 @@ const loginUser = async (req, res) => {
             password,
             user.password
         );
-
-        console.log("Password Match:", isPasswordCorrect);
 
         if (!isPasswordCorrect) {
             return res.status(400).json({
@@ -112,16 +120,11 @@ const loginUser = async (req, res) => {
             }
         );
 
-        console.log("JWT Token:", token);
-
         // Save Cookie
         res.cookie("token", token, {
-            httpOnly: true,
+            ...getAuthCookieOptions(),
             maxAge: 7 * 24 * 60 * 60 * 1000,
-            sameSite: "lax",
         });
-
-        console.log("Cookie Sent Successfully");
 
         return res.status(200).json({
             success: true,
@@ -164,4 +167,6 @@ module.exports = {
     registerUser,
     loginUser,
     getProfile,
+    isProduction,
+    getAuthCookieOptions,
 };

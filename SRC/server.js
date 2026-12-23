@@ -13,7 +13,13 @@ const cookieParser = require("cookie-parser");
 
 dotenv.config();
 
+const { isProduction } = require("./Controllers/auth.controller");
+
 const app = express();
+
+const production = isProduction();
+
+app.set("trust proxy", 1);
 
 // Database
 const connectDB = require("./Config/db");
@@ -35,10 +41,33 @@ const {
 
 const errorHandler = require("./middleware/error.middleware");
 
+const normalizedFrontendUrl = process.env.FRONTEND_URL
+  ? process.env.FRONTEND_URL.replace(/\/+$/, "")
+  : null;
+
+const allowedOrigins = [
+  "https://foodrush-frontend-aapv.onrender.com",
+  ...(normalizedFrontendUrl ? [normalizedFrontendUrl] : []),
+  ...(!production
+    ? [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:4173",
+      ]
+    : []),
+];
+
 // CORS configuration
 app.use(
   cors({
-    origin: "https://foodrush-frontend-aapv.onrender.com",
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      const corsError = new Error("Not allowed by CORS");
+      corsError.statusCode = 403;
+      return callback(corsError);
+    },
     credentials: true,
   })
 );
@@ -53,7 +82,8 @@ app.use(
     saveUninitialized: false,
     cookie: {
       httpOnly: true,
-      secure: false,
+      secure: production,
+      sameSite: production ? "none" : "lax",
       maxAge: 10 * 60 * 1000
     }
   })
@@ -88,15 +118,19 @@ app.get("/", (req, res) => {
 // Error handler should be AFTER routes
 app.use(errorHandler);
 
-// Database connection
-connectDB();
+if (require.main === module) {
+  // Database connection
+  connectDB();
 
-// Start server
-const PORT = process.env.PORT || 4000;
+  // Start server
+  const PORT = process.env.PORT || 4000;
 
-app.listen(PORT, () => {
-  console.log(`Server connected on port ${PORT}`);
-});
+  app.listen(PORT, () => {
+    console.log(`Server connected on port ${PORT}`);
+  });
+}
+
+module.exports = app;
 
 
 //POST /api/swiggy/search
