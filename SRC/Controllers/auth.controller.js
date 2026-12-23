@@ -18,21 +18,47 @@ const getAuthCookieOptions = () => {
     };
 };
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 // ==========================
 // Register User
 // ==========================
 const registerUser = async (req, res) => {
     try {
-        const { name, email, password } = req.body;
+        const { name, email, password, confirmPassword } = req.body;
+        const trimmedName = typeof name === "string" ? name.trim() : "";
+        const normalizedEmail =
+            typeof email === "string" ? email.trim().toLowerCase() : "";
 
-        if (!name || !email || !password) {
+        if (!trimmedName || !normalizedEmail || typeof password !== "string" || !password) {
             return res.status(400).json({
                 success: false,
                 message: "All fields are required",
             });
         }
 
-        const existingUser = await User.findOne({ email });
+        if (!EMAIL_REGEX.test(normalizedEmail)) {
+            return res.status(400).json({
+                success: false,
+                message: "Please enter a valid email address",
+            });
+        }
+
+        if (password.length < 6) {
+            return res.status(400).json({
+                success: false,
+                message: "Password must be at least 6 characters",
+            });
+        }
+
+        if (confirmPassword !== undefined && password !== confirmPassword) {
+            return res.status(400).json({
+                success: false,
+                message: "Passwords do not match",
+            });
+        }
+
+        const existingUser = await User.findOne({ email: normalizedEmail });
 
         if (existingUser) {
             return res.status(400).json({
@@ -44,14 +70,15 @@ const registerUser = async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const user = await User.create({
-            name,
-            email,
+            name: trimmedName,
+            email: normalizedEmail,
             password: hashedPassword,
+            role: "customer",
         });
 
         return res.status(201).json({
             success: true,
-            message: "User registered successfully",
+            message: "Account created successfully",
             user: {
                 id: user._id,
                 name: user.name,
@@ -61,7 +88,7 @@ const registerUser = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("Register Error:", error);
+        console.error("Register Error:", error.message);
 
         return res.status(500).json({
             success: false,
@@ -77,8 +104,10 @@ const registerUser = async (req, res) => {
 const loginUser = async (req, res) => {
     try {
         const { email, password } = req.body;
+        const normalizedEmail =
+            typeof email === "string" ? email.trim().toLowerCase() : "";
 
-        if (!email || !password) {
+        if (!normalizedEmail || !password) {
             return res.status(400).json({
                 success: false,
                 message: "Email and Password are required",
@@ -86,7 +115,7 @@ const loginUser = async (req, res) => {
         }
 
         // Find user
-        const user = await User.findOne({ email });
+        const user = await User.findOne({ email: normalizedEmail });
 
         if (!user) {
             return res.status(400).json({

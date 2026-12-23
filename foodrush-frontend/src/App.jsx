@@ -8,6 +8,7 @@ import Foods from "./pages/Foods";
 import Cart from "./pages/Cart";
 import Checkout from "./pages/Checkout";
 import Login from "./pages/Login";
+import Signup from "./pages/Signup";
 import Orders from "./pages/Orders";
 import Compare from "./pages/Compare";
 function App() {
@@ -24,6 +25,7 @@ function App() {
           <Route path="/cart" element={<Cart />} />
           <Route path="/checkout" element={<Checkout />} />
           <Route path="/login" element={<Login />} />
+          <Route path="/signup" element={<Signup />} />
           <Route path="/orders" element={<Orders />} />
           
         </Routes>
