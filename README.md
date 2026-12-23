@@ -238,6 +238,29 @@ Building FoodRush helped me gain practical experience in:
 - Deploying full-stack applications.
 - Debugging and solving real-world development problems.
 
+## 📸 Project Screenshots
+
+### 🏠 Home Page
+![FoodRush Home](<img width="455" height="551" alt="image" src="https://github.com/user-attachments/assets/b37433b0-49ad-497f-8b09-cd04eb3cdb3e" />
+)
+
+### 🍕 Food Listing
+![Food Listing](<img width="460" height="827" alt="image" src="https://github.com/user-attachments/assets/a80295f1-f4d5-4e4d-9ce8-adee2624a213" />
+)
+
+### ⚖️ Compare Restaurants
+![Compare Page](<img width="424" height="818" alt="image" src="https://github.com/user-attachments/assets/a36c42ab-2185-47e7-9d11-4e7b5ac0dc10" />
+,<img width="384" height="261" alt="image" src="https://github.com/user-attachments/assets/74a77fb5-29d9-4ac2-983f-6ec24b8caf5e" />
+)
+
+### 🛒 Shopping Cart
+![Shopping Cart](
+<img width="412" height="719" alt="image" src="https://github.com/user-attachments/assets/e5ecbfd0-0004-4e80-b948-6f3cf51bf28e" />,<img width="433" height="352" alt="image" src="https://github.com/user-attachments/assets/47ea2294-f7c9-40e3-92de-7213960e854f" />,
+<img width="410" height="697" alt="image" src="https://github.com/user-attachments/assets/f995813e-950a-49af-b203-366a2f02bad8" />
+
+
+)
+
 ---
 
 ## 👨‍💻 Developer
