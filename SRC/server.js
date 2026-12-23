@@ -38,7 +38,7 @@ const errorHandler = require("./middleware/error.middleware");
 // CORS configuration
 app.use(
   cors({
-    origin: "http://localhost:5173",
+    origin: "https://foodrush-frontend-aapv.onrender.com",
     credentials: true,
   })
 );
