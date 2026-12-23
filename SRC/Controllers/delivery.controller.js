@@ -1,412 +1,407 @@
-const {createOrderNotifiacation}=require("../Controllers/notification.controller");
-const delivery = require ("../models/delivery.model");
-const order = require ("../models/order.model");
+const { createOrderNotification } = require("../Controllers/notification.controller");
+const Delivery = require("../models/delivery.model");
+const Order = require("../models/order.model");
 
-const createDelivery = async (req,res)=>{
-    try{
-const {orderId,pickupLocation,deliveryLocation}= req.body;
+// ==========================
+// Create Delivery
+// ==========================
+const createDelivery = async (req, res) => {
+    try {
+        const { orderId, pickupLocation, deliveryLocation } = req.body;
 
-if(!orderId||!pickupLocation||!deliveryLocation){
-    return res.status (400).json({
-        success:false,
-message : "all filed are required to be filled!!"
-    });
-}
+        if (!orderId || !pickupLocation || !deliveryLocation) {
+            return res.status(400).json({
+                success: false,
+                message: "orderId, pickupLocation, and deliveryLocation are required",
+            });
+        }
 
-const order = await Order.findOne({
-    order:oredrId,
-});
+        const order = await Order.findById(orderId);
 
-if(!oredr){
-     return res.status (400).json({
-        success:false,
-message : "Order Does not found !!"
-    });
-}
+        if (!order) {
+            return res.status(404).json({
+                success: false,
+                message: "Order not found",
+            });
+        }
 
-const existingDelivery = await Order.findById(orderId);
+        const existingDelivery = await Delivery.findOne({ order: orderId });
 
-if(existingOrder){
-     return res.status (400).json({
-        success:true,
-message : "We must have to add atleast one order to be delivered !!"
-    });
-}
+        if (existingDelivery) {
+            return res.status(400).json({
+                success: false,
+                message: "A delivery for this order already exists",
+            });
+        }
 
-const delivery = await Delivery.create({
-    orderId:order,
-    pickupLocation,
-    deliveryLocation
-});
+        const delivery = await Delivery.create({
+            order: orderId,
+            pickupLocation,
+            deliveryLocation,
+        });
 
+        return res.status(201).json({
+            success: true,
+            message: "Delivery created successfully",
+            delivery,
+        });
 
-
- return res.status (201).json({
-        success:true,
-message : "Your Oreder is successfully delivered !!",delivery
-    });
-
-
-}catch(error){
- return res.status (500).json({
-        success:false,
-message : error.message,
-    });
-}
-}
-
-
-
-// assigning Delivery Person
-const assignDeliveryPerson=async(req,res)=>{
-try{
-
-const {deliveryPersonId}=req.body;
-const{deliveryPerson}=req.params;
-
-if(!deliveryPersonId){
-    return res.status(404).json({
-        success:false,
-        message:"The delivery person was not assigned!!"
-    });
-}
-
-deliveryPerson = await Delivery.findOne(deliveryPersonId);
-
-if(!deliveryPerson){
-    return res.status(404).json({
-        success:false,
-        message:"The delivery person was not found!!"
-    });
-}
-
-if(deliveryPerson.role != "delivery"){
-    return res.status(404).json({
-        success:false,
-        message:"The delivery person was not assigned!!"
-    });
-}
-  const delivery = await Delivery.findById(deliveryId);
-if(!delivery){
-    return res.status(404).json({
-        success:false,
-        message:"delivery not found!!"
-    });
-}
-delivery.deliveryPerson=deliveryPersonId;
-
-  delivery.status = "Assigned";
-
-        await delivery.save();
-
-
-
- return res.status(201).json({
-        success:true,
-        message:"Delivered!!"
-    });
-
-
-}catch(error){
- return res.status(500).json({
-        success:false,
-        message:error.message,
-    });
-}
-
-
-}
-
-
-// Delivery Status Updated
-
-
-const updateDeliveryStatus = async (req,res)=>{
-try{
-const {deliveryId}= req.params;
-const {status}=req.body;
-if(!status){
-    return res.status(404).json({
-        success:false,
-        message:"the status does not found !!"
-    });
-}
-
-const allowedStatus = [
-     "Assigned",
-            "Picked Up",
-            "Out for Delivery",
-            "Delivered",
-];
-
-if(!allowedStatus.includes(status)){
-    return res.status(404).json({
-        success:false,
-        message:"the status does not found inside the allowed satatus !!"
-    }); 
-}
-
-const delivery=await Delivery.findOne(deliveryId);
-
-// it will validated that the assigned delivery person will deliverd the order
-const currentStatus = delivery.status;
-
-const validNextStatus = {
-    "Assigned": "Picked Up",
-    "Picked Up": "Out for Delivery",
-    "Out for Delivery": "Delivered",
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+    }
 };
 
-if (validNextStatus[currentStatus] !== status) {
-    return res.status(400).json({
-        message: `You cannot change status from ${currentStatus} to ${status}`,
-    });
-}
 
-delivery.status = status;
+// ==========================
+// Assign Delivery Person
+// ==========================
+const assignDeliveryPerson = async (req, res) => {
+    try {
+        const { deliveryId } = req.params;
+        const { deliveryPersonId } = req.body;
 
-if(!delivery){
-     return res.status(404).json({
-        success:false,
-        message:"delivery not found !!"
-    });
-}
-if(!delivery.deliveryPerson||delivery.deliveryPerson.Tostring()!==req.user._id.Tostring()){
-    return res.status(400).json({
-        success:false,
-        message:" You are not assigned to delivered!!",
-    });
-}
- 
-delivery.status = status;
+        if (!deliveryPersonId) {
+            return res.status(400).json({
+                success: false,
+                message: "deliveryPersonId is required",
+            });
+        }
 
-await delivery.save();
+        const User = require("../models/user.model");
+        const deliveryPerson = await User.findById(deliveryPersonId);
 
+        if (!deliveryPerson) {
+            return res.status(404).json({
+                success: false,
+                message: "Delivery person not found",
+            });
+        }
 
-// make automatic delivery 
-const order = await Order.findById(delivery.order);
+        if (deliveryPerson.role !== "delivery") {
+            return res.status(400).json({
+                success: false,
+                message: "The specified user is not a delivery person",
+            });
+        }
 
+        const delivery = await Delivery.findById(deliveryId);
 
+        if (!delivery) {
+            return res.status(404).json({
+                success: false,
+                message: "Delivery not found",
+            });
+        }
 
-if (order) {
+        delivery.deliveryPerson = deliveryPersonId;
+        delivery.status = "Assigned";
+        await delivery.save();
 
-if(status === "Picked Up"){
-    await createOrderNotification(
-        order.customer,
-        order._id,
-        "Order Picked Up",
-        "Your order has been picked up by the delivery person"
-    );
-}
+        return res.status(200).json({
+            success: true,
+            message: "Delivery person assigned successfully",
+            delivery,
+        });
 
-    if (status === "Out for Delivery") {
-       // order.orderStatus = "Out for Delivery";
-        await createOrderNotification(
-            order.customer,
-            order._id,
-            "Order Out for Delivery",
-            "Your order is out for delivery"
-        );
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
     }
+};
 
-    if (status === "Delivered") {
-        // order.orderStatus = "Delivered";
 
-        await createOrderNotification(
-            order.customer,
-            order._id,
-            "Order Delivered",
-            "Your order has been delivered"
-        );
-    }
+// ==========================
+// Update Delivery Status
+// ==========================
+const updateDeliveryStatus = async (req, res) => {
+    try {
+        const { deliveryId } = req.params;
+        const { status } = req.body;
 
-    await order.save();
-}
+        if (!status) {
+            return res.status(400).json({
+                success: false,
+                message: "Status is required",
+            });
+        }
 
-return res.status(200).json({
+        const allowedStatus = ["Assigned", "Picked Up", "Out for Delivery", "Delivered"];
+
+        if (!allowedStatus.includes(status)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid status value",
+            });
+        }
+
+        const delivery = await Delivery.findById(deliveryId);
+
+        if (!delivery) {
+            return res.status(404).json({
+                success: false,
+                message: "Delivery not found",
+            });
+        }
+
+        // FIX: was using .Tostring() (invalid) — correct is .toString()
+        if (!delivery.deliveryPerson || delivery.deliveryPerson.toString() !== req.user._id.toString()) {
+            return res.status(403).json({
+                success: false,
+                message: "You are not assigned to this delivery",
+            });
+        }
+
+        // Validate state transition
+        const currentStatus = delivery.status;
+        const validNextStatus = {
+            "Assigned": "Picked Up",
+            "Picked Up": "Out for Delivery",
+            "Out for Delivery": "Delivered",
+        };
+
+        if (validNextStatus[currentStatus] !== status) {
+            return res.status(400).json({
+                success: false,
+                message: `Cannot change status from "${currentStatus}" to "${status}"`,
+            });
+        }
+
+        delivery.status = status;
+        await delivery.save();
+
+        // Update linked order and send notifications
+        const order = await Order.findById(delivery.order);
+
+        if (order) {
+            if (status === "Picked Up") {
+                await createOrderNotification(
+                    order.customer,
+                    order._id,
+                    "Order Picked Up",
+                    "Your order has been picked up by the delivery person"
+                );
+            }
+
+            if (status === "Out for Delivery") {
+                order.orderStatus = "Out for Delivery";
+                await order.save();
+                await createOrderNotification(
+                    order.customer,
+                    order._id,
+                    "Order Out for Delivery",
+                    "Your order is out for delivery"
+                );
+            }
+
+            if (status === "Delivered") {
+                order.orderStatus = "Delivered";
+                await order.save();
+                await createOrderNotification(
+                    order.customer,
+                    order._id,
+                    "Order Delivered",
+                    "Your order has been delivered"
+                );
+            }
+        }
+
+        return res.status(200).json({
+            success: true,
             message: "Delivery status updated successfully",
             delivery,
         });
-    }catch(error){
+
+    } catch (error) {
         return res.status(500).json({
-            success:false,
+            success: false,
             message: error.message,
-        
         });
     }
-
-}
-
+};
 
 
+// ==========================
+// Get Delivery by ID
+// ==========================
+const getDeliveryById = async (req, res) => {
+    try {
+        const { deliveryId } = req.params;
 
+        const delivery = await Delivery.findById(deliveryId)
+            .populate("order")
+            .populate("deliveryPerson", "name email role");
 
-// to get all delivery that will see by the customer to enter the id of order 
-const getDeliveryById = async (req,res)=>{
-try{
+        if (!delivery) {
+            return res.status(404).json({
+                success: false,
+                message: "Delivery not found",
+            });
+        }
 
-    const {deliveryId} = req.params;
-
-    const delivery = await Delivery.findById(deliveryId)
-        .populate ("order")
-        .populate("deliveryPerson","name email role");
-    
-
-    if(!delivery){
-        return res.status(404).json({
-            success:false,
-            message:"delivery not found !!"
-        });
-    }
- return res.status(200).json({
+        return res.status(200).json({
+            success: true,
             message: "Delivery fetched successfully",
             delivery,
         });
 
-
-}catch(error){
-
- return res.status(500).json({
-            message: error.message,
-           
-        });
-}
-
-
-}
-
-
-
-// fetching the order that only customer can view the order 
-const getMyDeliveries = async (req,res)=>{
-    try{
-
-        const deliveries = await Delivery.findOne({
-            deliveries:req.user._id,
-        })
-        .poppulate("order")
-        .populate("deliveries"," email name role ")
-          .sort({ createdAt: -1 });
-
-
-return res.status(200).json({
-    success:true,
-    message : "Deliveries fetched successfully",
-    count:deliveries.length,
-    deliveries,
-});
-
-
-    }catch(error){
-return res.status(500).json({
-    success:false,
-    message :error.message,
-});
-    }
-}
-
-
-// order view only by the customer
-const getMyOrderDelivery = async(req,res)=>{
-    try{
-const {orderId} = req.params;
-
-const order = await Order.findOne(orderId);
-
-if(!order){
-    return res.status(400).json({
-        success:false,
-        message:"order cant be found ",
-    });
-
-}
-
-if(!order.Customer.Tostring()!==req.user._id.Tostring()){
-    return res.status(400).json({
-        success:false,
-        message :"You cant viewed due to you not authenticated!!"
-    });
-        }
-
-        const delivery = await Delivery.findOne({
-            order:orderId,
-        })
-        .populate("order")
-        .populate("delivery","name email role");
-    
-
-        if(!delivery){
-            return res.status(400).json({
-                success:false,
-                message : " Delivery can not be fetched !! "
-            });
-
-        }
-
-        return res.status(200).json(
-            {
-                success:true,
-                message:"delivery will be fetched successfully!!!"
-            }
-        );
-
-}catch(error){
-    res.status(500).json({
-        success:false,
-        message:error.message
-    });
-}
-}
-
-const getDeliveryHistory=async (req,res)=>{
-try{
-const delivery = await Delivery.find({
-    deliveryPerson:req.user._id,
-    status:"Delivered",
-})
-.populate("order")
-.poppulate("deliveries","name email role")
-.sort({updatedAt:-1});
-
-
-return res.status(201).json({
-    success:false,
-    message:"delivery history is upated successfully!!",
-     count: deliveries.length,
-            deliveries,
-});
-
-}catch(error){
-res.status(500).json({
-        success:false,
-        message:error.message
-    });
-}
-}
-
-const getAllDeliveries = async (req,res)=>{
-    try{
-        const deliveries = await Delivery.find()
-        .populate("order")
-        .populate("deliveryPerson","name email role")
-        .sort({crratedAt:-1});
-
-        return res.status(201).json({
-            success:true,
-            message :" All Deliveries Fetched Successfully !!",
-            count:deliveries.length,
-            deliveries
-        });
-
-
-    }catch(error){
+    } catch (error) {
         return res.status(500).json({
-            success:false,
-            message:message.error
+            success: false,
+            message: error.message,
+        });
+    }
+};
+
+
+// ==========================
+// Get My Deliveries (delivery person)
+// ==========================
+const getMyDeliveries = async (req, res) => {
+    try {
+        // FIX: was using .poppulate() (typo) and wrong field name
+        const deliveries = await Delivery.find({
+            deliveryPerson: req.user._id,
+        })
+            .populate("order")
+            .populate("deliveryPerson", "name email role")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            message: "Deliveries fetched successfully",
+            count: deliveries.length,
+            deliveries,
         });
 
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
     }
-}
+};
 
-module.exports = {createDelivery,assignDeliveryPerson,updateDeliveryStatus,getDeliveryById,
-    getMyDeliveries,getMyOrderDelivery,getDeliveryHistory,getAllDeliveries};
+
+// ==========================
+// Get Delivery for a Specific Order (customer)
+// ==========================
+const getMyOrderDelivery = async (req, res) => {
+    try {
+        const { orderId } = req.params;
+
+        const order = await Order.findById(orderId);
+
+        if (!order) {
+            return res.status(404).json({
+                success: false,
+                message: "Order not found",
+            });
+        }
+
+        // FIX: was using .Tostring() (invalid) and `order.Customer` (wrong case)
+        if (order.customer.toString() !== req.user._id.toString()) {
+            return res.status(403).json({
+                success: false,
+                message: "You are not authorized to view this delivery",
+            });
+        }
+
+        const delivery = await Delivery.findOne({ order: orderId })
+            .populate("order")
+            .populate("deliveryPerson", "name email role");
+
+        if (!delivery) {
+            return res.status(404).json({
+                success: false,
+                message: "Delivery information not available yet",
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Delivery fetched successfully",
+            delivery,
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
+
+
+// ==========================
+// Get Delivery History (delivery person)
+// ==========================
+const getDeliveryHistory = async (req, res) => {
+    try {
+        // FIX: was using .poppulate() (typo) and referencing undefined `deliveries` variable
+        const deliveries = await Delivery.find({
+            deliveryPerson: req.user._id,
+            status: "Delivered",
+        })
+            .populate("order")
+            .populate("deliveryPerson", "name email role")
+            .sort({ updatedAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            message: "Delivery history fetched successfully",
+            count: deliveries.length,
+            deliveries,
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
+
+
+// ==========================
+// Get All Deliveries (admin)
+// ==========================
+const getAllDeliveries = async (req, res) => {
+    try {
+        // FIX: `crratedAt` typo fixed to `createdAt`
+        const deliveries = await Delivery.find()
+            .populate("order")
+            .populate("deliveryPerson", "name email role")
+            .sort({ createdAt: -1 });
+
+        return res.status(200).json({
+            success: true,
+            message: "All deliveries fetched successfully",
+            count: deliveries.length,
+            deliveries,
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            // FIX: was `message.error` (undefined), should be `error.message`
+            message: error.message,
+        });
+    }
+};
+
+
+module.exports = {
+    createDelivery,
+    assignDeliveryPerson,
+    updateDeliveryStatus,
+    getDeliveryById,
+    getMyDeliveries,
+    getMyOrderDelivery,
+    getDeliveryHistory,
+    getAllDeliveries,
+};

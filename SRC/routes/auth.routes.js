@@ -1,4 +1,3 @@
-
 const express = require("express");
 const router = express.Router();
 
@@ -8,18 +7,10 @@ const {
     getProfile,
 } = require("../Controllers/auth.controller");
 
-const{ createRestaurant } = require("../Controllers/restaurant.controller");
 const {
     checkForAuthentication,
     restrictTo,
 } = require("../middleware/auth.middleware");
-
-// Home Route
-router.get("/", (req, res) => {
-    res.json({
-        message: "Welcome to FoodRush API ",
-    });
-});
 
 // Register
 router.post("/register", registerUser);
@@ -27,27 +18,38 @@ router.post("/register", registerUser);
 // Login
 router.post("/login", loginUser);
 
-// Profile (Logged-in users only)
+// Logout
+router.post("/logout", (req, res) => {
+    res.clearCookie("token", {
+        httpOnly: true,
+        sameSite: "lax",
+    });
+    return res.status(200).json({
+        success: true,
+        message: "Logged out successfully",
+    });
+});
+
+// Profile (logged-in users only)
 router.get(
     "/profile",
     checkForAuthentication,
-    restrictTo(["customer", "restaurant", "admin"]),
+    restrictTo(["customer", "restaurant", "admin", "delivery"]),
     getProfile
 );
-// Admin Test Route
+
+// Admin test route
 router.get(
     "/admin",
     checkForAuthentication,
-    restrictTo(["ADMIN"]),
+    restrictTo(["admin"]),
     (req, res) => {
-        res.status(200).json({
+        return res.status(200).json({
             success: true,
             message: "Welcome Admin",
             user: req.user,
         });
     }
 );
-
-
 
 module.exports = router;

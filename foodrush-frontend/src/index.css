@@ -109,3 +109,33 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+
+/* Cart page */
+
+.cart-container {
+  padding: 20px;
+  max-width: 600px;
+  margin: auto;
+}
+
+.cart-item {
+  border: 1px solid #ddd;
+  padding: 15px;
+  margin: 15px 0;
+  border-radius: 10px;
+}
+
+.cart-item button {
+  padding: 8px 12px;
+  margin: 5px;
+  cursor: pointer;
+}
+
+.cart-item h2 {
+  margin-bottom: 8px;
+}
+
+.cart-total {
+  margin-top: 20px;
+  font-size: 24px;
+}

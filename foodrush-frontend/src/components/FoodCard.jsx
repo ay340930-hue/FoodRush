@@ -1,22 +1,76 @@
+
+import { useState } from "react";
+
+const DEFAULT_FOOD_IMAGE =
+    "https://res.cloudinary.com/dxj0d1v3g/image/upload/v1690911875/food-default-image_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1_1.png";
+
 function FoodCard({ food }) {
-  return (
-    <div className="food-card">
-      <div className="food-image">
-        🍕
-      </div>
+    const [message, setMessage] = useState("");
+    const [imageFailed, setImageFailed] = useState(false);
 
-      <div className="food-info">
-        <h3>{food.name}</h3>
+    const imageSrc = imageFailed
+        ? DEFAULT_FOOD_IMAGE
+        : food.image || DEFAULT_FOOD_IMAGE;
 
-        <p>{food.description}</p>
+    const handleAddToCart = async () => {
+        try {
+            const response = await fetch(
+                "http://localhost:4000/api/cart/add",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                    },
+                    credentials: "include",
+                    body: JSON.stringify({
+                        foodId: food._id,
+                        quantity: 1,
+                    }),
+                }
+            );
 
-        <div className="food-bottom">
-          <span>₹{food.price}</span>
-          <button>Add to Cart</button>
+            const data = await response.json();
+
+            if (response.ok) {
+                setMessage("Added to cart ✅");
+            } else {
+                setMessage(data.message || "Failed to add");
+            }
+        } catch (error) {
+            console.error("Add to cart error:", error);
+            setMessage("Something went wrong");
+        }
+    };
+
+    return (
+        <div className="food-card">
+            <div className="food-image">
+                <img
+                    src={imageSrc}
+                    alt={food.name}
+                    onError={() => {
+                        if (!imageFailed) {
+                            setImageFailed(true);
+                        }
+                    }}
+                />
+            </div>
+
+            <div className="food-info">
+                <h3>{food.name}</h3>
+
+                <p>Category: {food.category}</p>
+
+                <p>Price: ₹{food.price}</p>
+
+                <button onClick={handleAddToCart}>
+                    Add to Cart
+                </button>
+
+                {message && <p>{message}</p>}
+            </div>
         </div>
-      </div>
-    </div>
-  );
+    );
 }
 
 export default FoodCard;

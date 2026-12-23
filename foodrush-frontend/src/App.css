@@ -1,3 +1,8 @@
+
+/* ========================================
+   1. GLOBAL STYLES
+======================================== */
+
 * {
   margin: 0;
   padding: 0;
@@ -7,7 +12,37 @@
 body {
   font-family: Arial, sans-serif;
   background: #f8f8f8;
+  color: #333;
 }
+
+.app {
+  text-align: center;
+}
+
+.app > h1 {
+  margin-top: 100px;
+  font-size: 45px;
+}
+
+.app > p {
+  margin: 15px 0 25px;
+  color: #666;
+}
+
+.app button {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  background: #ff4d2d;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+
+/* ========================================
+   2. NAVBAR
+======================================== */
 
 nav {
   width: 100%;
@@ -38,29 +73,11 @@ nav a:hover {
   color: #ff4d2d;
 }
 
-.app {
-  text-align: center;
-}
 
-.app > h1 {
-  margin-top: 100px;
-  font-size: 45px;
-}
+/* ========================================
+   3. HOME PAGE
+======================================== */
 
-.app > p {
-  margin: 15px 0 25px;
-  color: #666;
-}
-
-.app button {
-  padding: 12px 25px;
-  border: none;
-  border-radius: 8px;
-  background: #ff4d2d;
-  color: white;
-  font-size: 16px;
-  cursor: pointer;
-}
 .home {
   padding: 40px 60px;
 }
@@ -72,6 +89,7 @@ nav a:hover {
   justify-content: space-between;
   max-width: 1200px;
   margin: auto;
+  gap: 30px;
 }
 
 .hero-content {
@@ -108,6 +126,10 @@ nav a:hover {
   cursor: pointer;
 }
 
+.hero-content button:hover {
+  background: #e63e20;
+}
+
 .hero-image {
   display: flex;
   justify-content: center;
@@ -125,6 +147,10 @@ nav a:hover {
   font-size: 150px;
 }
 
+
+/* ========================================
+   4. FOOD CATEGORIES
+======================================== */
 
 .categories {
   max-width: 1200px;
@@ -167,6 +193,11 @@ nav a:hover {
   transform: translateY(-8px);
 }
 
+
+/* ========================================
+   5. RESTAURANTS PAGE
+======================================== */
+
 .restaurants-page {
   max-width: 1200px;
   margin: 50px auto;
@@ -196,15 +227,6 @@ nav a:hover {
   transform: translateY(-5px);
 }
 
-.restaurant-image {
-  height: 180px;
-  background: #ffe8e2;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 70px;
-}
-
 .restaurant-info {
   padding: 20px;
 }
@@ -221,6 +243,11 @@ nav a:hover {
 .restaurant-info span {
   font-weight: bold;
 }
+
+
+/* ========================================
+   6. FOODS PAGE
+======================================== */
 
 .foods-page {
   max-width: 1200px;
@@ -248,15 +275,6 @@ nav a:hover {
 
 .food-card:hover {
   transform: translateY(-5px);
-}
-
-.food-image {
-  height: 180px;
-  background: #ffe8e2;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  font-size: 70px;
 }
 
 .food-info {
@@ -292,3 +310,546 @@ nav a:hover {
   color: white;
   cursor: pointer;
 }
+
+.food-bottom button:hover {
+  background: #e63e20;
+}
+
+
+/* ========================================
+   7. COMMON FOOD AND RESTAURANT IMAGES
+======================================== */
+
+.food-image,
+.restaurant-image {
+  width: 100%;
+  height: 180px;
+  overflow: hidden;
+  background: #ffe8e2;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 70px;
+}
+
+.food-image img,
+.restaurant-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+
+/* ========================================
+   8. HOME PAGE - FOOD COMPARISON SECTION
+======================================== */
+
+.home-compare {
+  max-width: 1200px;
+  margin: 50px auto 70px;
+  padding: 55px 60px;
+  border-radius: 25px;
+  background: linear-gradient(135deg, #fff0e9, #ffe0d5);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 30px;
+  overflow: hidden;
+}
+
+.compare-content {
+  max-width: 650px;
+  text-align: left;
+}
+
+.compare-small {
+  color: #ff4d2d;
+  font-size: 13px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.compare-content h2 {
+  font-size: 38px;
+  line-height: 1.2;
+  margin: 15px 0;
+}
+
+.compare-content > p:not(.compare-small) {
+  color: #666;
+  font-size: 16px;
+  line-height: 1.6;
+  margin-bottom: 22px;
+}
+
+.compare-content button {
+  background: #ff4d2d;
+  color: white;
+  border: none;
+  padding: 14px 25px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.compare-content button:hover {
+  background: #e63e20;
+  transform: translateY(-2px);
+}
+
+.compare-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-top: 25px;
+  font-weight: bold;
+}
+
+.compare-content small {
+  display: block;
+  color: #777;
+  margin-top: 14px;
+  line-height: 1.5;
+}
+
+.compare-illustration {
+  position: relative;
+  min-width: 220px;
+  height: 220px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.compare-food-icon {
+  width: 190px;
+  height: 190px;
+  border-radius: 50%;
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 100px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.price-tag {
+  position: absolute;
+  right: -5px;
+  bottom: 15px;
+  background: #ff4d2d;
+  color: white;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+
+
+/* ========================================
+   9. FOODS PAGE - SEARCH AND COMPARISON
+======================================== */
+
+.food-compare-section {
+  margin-bottom: 55px;
+  text-align: center;
+}
+
+.food-compare-section h1 {
+  margin-bottom: 12px;
+}
+
+.food-compare-section > p {
+  color: #666;
+  margin-bottom: 20px;
+}
+
+.food-compare-search {
+  max-width: 650px;
+  margin: 25px auto 35px;
+  display: flex;
+  gap: 12px;
+}
+
+.food-compare-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 13px 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 16px;
+  outline: none;
+}
+
+.food-compare-search input:focus {
+  border-color: #ff4d2d;
+}
+
+.food-compare-search button {
+  padding: 12px 25px;
+  border: none;
+  border-radius: 8px;
+  background: #ff4d2d;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.food-compare-search button:hover {
+  background: #e63e20;
+}
+
+.food-compare-search button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.food-compare-section .food-card small {
+  display: block;
+  color: #777;
+  margin-top: 12px;
+  line-height: 1.5;
+}
+
+
+/* ========================================
+   10. RESPONSIVE DESIGN - TABLETS
+======================================== */
+
+@media (max-width: 900px) {
+  .restaurant-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .food-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .home-compare {
+    padding: 40px 30px;
+  }
+
+  .compare-content h2 {
+    font-size: 32px;
+  }
+}
+
+
+/* ========================================
+   11. RESPONSIVE DESIGN - MOBILE
+======================================== */
+
+@media (max-width: 768px) {
+  .home {
+    padding: 25px 20px;
+  }
+
+  .hero-section {
+    flex-direction: column;
+    text-align: center;
+    padding: 35px 0;
+  }
+
+  .hero-content {
+    text-align: center;
+  }
+
+  .hero-content h1 {
+    font-size: 40px;
+  }
+
+  .food-circle {
+    width: 230px;
+    height: 230px;
+    font-size: 110px;
+  }
+
+  .home-compare {
+    padding: 35px 25px;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .compare-content h2 {
+    font-size: 29px;
+  }
+
+  .compare-illustration {
+    align-self: center;
+  }
+
+  nav {
+    padding: 15px 20px;
+    flex-wrap: wrap;
+    gap: 15px;
+  }
+
+  nav div {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+}
+
+@media (max-width: 550px) {
+  .restaurant-list,
+  .food-list {
+    grid-template-columns: 1fr;
+  }
+
+  .food-compare-search {
+    flex-direction: column;
+  }
+
+  .restaurants-page,
+  .foods-page {
+    padding: 0 18px;
+  }
+
+  .hero-content h1 {
+    font-size: 34px;
+  }
+
+  .categories h2 {
+    font-size: 26px;
+  }
+
+  .home-compare {
+    margin: 30px 15px 50px;
+  }
+}
+
+/* Comparison food images */
+
+.compare-food-image {
+    width: 100%;
+    height: 190px;
+    overflow: hidden;
+    background: #ffe8e2;
+    border-radius: 14px 14px 0 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.compare-food-image img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.compare-food-image span {
+    font-size: 65px;
+}
+
+/* =====================================
+   COMPARISON FOOD CARD IMAGES
+===================================== */
+
+.comparison-card {
+  overflow: hidden;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #e5eaf1;
+  border-radius: 17px;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.comparison-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.09);
+}
+
+.comparison-image {
+  width: 100%;
+  height: 190px;
+  overflow: hidden;
+  background: #ffe8e2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.comparison-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.comparison-image span {
+  font-size: 65px;
+}
+
+.comparison-card-content {
+  padding: 18px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.comparison-card-content h3 {
+  margin: 0;
+  color: #176b38;
+}
+
+.comparison-card-content h2 {
+  margin: 5px 0;
+}
+
+.comparison-card-content p {
+  margin: 0;
+}
+
+.comparison-disclaimer {
+  margin-top: 10px;
+  color: #777;
+  font-size: 11px;
+}
+
+/* ========================================
+   ADD TO COMPARE BUTTON
+======================================== */
+
+.add-compare-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 12px;
+  border: none;
+  border-radius: 9px;
+  background: #ff4d2d;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.add-compare-btn:hover {
+  background: #e83e20;
+  transform: translateY(-2px);
+}
+
+/* ========================================
+   SELECTED COMPARISON SECTION
+======================================== */
+
+.selected-comparison-section {
+  margin: 40px auto;
+  padding: 25px;
+  max-width: 1200px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+}
+
+.comparison-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.comparison-title h2 {
+  margin-bottom: 6px;
+  color: #333;
+}
+
+.comparison-title p {
+  color: #777;
+  margin: 0;
+}
+
+.clear-compare-btn {
+  padding: 10px 18px;
+  border: 1px solid #ff4d2d;
+  border-radius: 8px;
+  color: #ff4d2d;
+  background: white;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.clear-compare-btn:hover {
+  background: #fff0ec;
+}
+
+.empty-comparison {
+  padding: 25px;
+  text-align: center;
+  color: #777;
+  background: #fff8f5;
+  border-radius: 10px;
+}
+
+/* ========================================
+   COMPARISON TABLE
+======================================== */
+
+.comparison-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.comparison-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 550px;
+}
+
+.comparison-table th,
+.comparison-table td {
+  padding: 15px;
+  border: 1px solid #eee;
+  text-align: center;
+}
+
+.comparison-table th {
+  background: #fff0ec;
+  color: #333;
+}
+
+.comparison-table td:first-child {
+  font-weight: 600;
+  background: #fffaf8;
+}
+
+.compare-price {
+  color: #e83e20;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.remove-compare-btn {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 7px;
+  background: #ffe8e2;
+  color: #d9361e;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.remove-compare-btn:hover {
+  background: #ffd5ca;
+}
+
+@media (max-width: 600px) {
+  .selected-comparison-section {
+    margin: 25px 12px;
+    padding: 16px;
+  }
+
+  .comparison-title {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+

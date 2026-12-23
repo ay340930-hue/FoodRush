@@ -1,11 +1,50 @@
+
 const mongoose = require("mongoose");
 
 const orderItemSchema = new mongoose.Schema(
     {
+        // Identify where the item came from
+        itemType: {
+            type: String,
+            enum: ["foodrush", "comparison"],
+            default: "foodrush",
+        },
+
+        // Existing FoodRush database item
         food: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Food",
-            required: true,
+            required: function () {
+                return this.itemType === "foodrush";
+            },
+        },
+
+        // Comparison API demo item
+        comparisonId: {
+            type: String,
+            required: function () {
+                return this.itemType === "comparison";
+            },
+        },
+
+        name: {
+            type: String,
+            default: "",
+        },
+
+        restaurantName: {
+            type: String,
+            default: "",
+        },
+
+        source: {
+            type: String,
+            default: "FoodRush",
+        },
+
+        image: {
+            type: String,
+            default: "",
         },
 
         quantity: {
@@ -17,6 +56,7 @@ const orderItemSchema = new mongoose.Schema(
         price: {
             type: Number,
             required: true,
+            min: 0,
         },
     },
     {
@@ -32,10 +72,11 @@ const orderSchema = new mongoose.Schema(
             required: true,
         },
 
+        // Optional because comparison items may come
+        // from different restaurants
         restaurant: {
             type: mongoose.Schema.Types.ObjectId,
             ref: "Restaurant",
-            required: true,
         },
 
         items: [orderItemSchema],

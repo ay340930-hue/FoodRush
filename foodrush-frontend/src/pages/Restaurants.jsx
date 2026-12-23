@@ -1,23 +1,19 @@
+import { useEffect, useState } from "react";
 import RestaurantCard from "../components/RestaurantCard";
 
 function Restaurants() {
-  const restaurants = [
-    {
-      name: "Spice Garden",
-      cuisine: ["Indian", "North Indian"],
-      rating: 4.5,
-    },
-    {
-      name: "Pizza Hub",
-      cuisine: ["Pizza", "Italian"],
-      rating: 4.3,
-    },
-    {
-      name: "Burger House",
-      cuisine: ["Burger", "Fast Food"],
-      rating: 4.6,
-    },
-  ];
+  const [restaurants, setRestaurants] = useState([]);
+  
+useEffect(() => {
+  fetch("http://localhost:4000/api/restaurants")
+    .then((response) => response.json())
+    .then((data) => {
+  setRestaurants(data.restaurants);
+    })
+    .catch((error) => {
+      console.error("Error fetching restaurants:", error);
+    });
+}, []);
 
   return (
     <main className="restaurants-page">
@@ -31,5 +27,7 @@ function Restaurants() {
     </main>
   );
 }
+
+
 
 export default Restaurants;

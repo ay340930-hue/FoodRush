@@ -1,11 +1,12 @@
-const{createOrderNotification}= require("../Controllers/notification.controller");
+const { createOrderNotification } = require("../Controllers/notification.controller");
 const Payment = require("../models/payment.model");
 const Order = require("../models/order.model");
 
+// ==========================
+// Create Payment
+// ==========================
 const createPayment = async (req, res) => {
     try {
-        console.log("Payment Body:", req.body);
-
         const { orderId, paymentMethod } = req.body;
 
         if (!orderId || !paymentMethod) {
@@ -24,16 +25,15 @@ const createPayment = async (req, res) => {
             });
         }
 
-        if (order.Customer.toString() !== req.user._id.toString()) {
+        // FIX: was `order.Customer` (wrong case) — should be `order.customer`
+        if (order.customer.toString() !== req.user._id.toString()) {
             return res.status(403).json({
                 success: false,
-                message: "You are not able to make payment for this order",
+                message: "You are not authorized to make payment for this order",
             });
         }
 
-        const existingPayment = await Payment.findOne({
-            order: orderId,
-        });
+        const existingPayment = await Payment.findOne({ order: orderId });
 
         if (existingPayment) {
             return res.status(400).json({
@@ -51,137 +51,130 @@ const createPayment = async (req, res) => {
 
         return res.status(201).json({
             success: true,
-            message: "Payment Created Successfully !!",
+            message: "Payment created successfully",
             payment,
         });
 
-    } catch (err) {
+    } catch (error) {
         return res.status(500).json({
             success: false,
-            message: "An error occurred while creating the payment",
-            error: err.message,
+            message: error.message,
         });
     }
 };
 
-const getPaymentById = async (req,res)=>{
+// ==========================
+// Get Payment by Order ID
+// ==========================
+const getPaymentById = async (req, res) => {
+    try {
+        const { orderId } = req.params;
 
-try{
-
-    const {orderId} = req.params;
-
-    if(!orderId){
-        return res.status(404).json({
-
-            success:false,
-            message:"Oder does not found !!",
-
-        });
-    }
-
-    const payment = await Payment.findById({order:orderId});
-    if(!payment){
-     return res.status(406).json({
-
-        success:false,
-        message:"Payment does not exist ",
-     });
-    }
-
-    return res.status(201).json({
-        success:true,
-        message:"Payment successfully!!",
-    });
-
-}catch(error){
-
-    return res.status(500).json({
-        success:false,
-        message:error.message,
-    });
-
-}
-
-}
-
-
-
-
-
-const updatePaymentStatus = async (req,res)=>{
-
-    try{
-        const {paymentId}=  req.params;
-        const {paymentStatus,transactionId}=req.body;
-
-        if(!paymentStatus){
-            res.status(400).json({
-                success:false,
-                message:"Payment status is required !!",
+        if (!orderId) {
+            return res.status(400).json({
+                success: false,
+                message: "orderId is required",
             });
-        
-           
         }
 
-        const allowedStatus=["Pending","Completed","Failed","Refunded"];
+        // FIX: was using Payment.findById({order:orderId}) — findById takes a single ID
+        const payment = await Payment.findOne({ order: orderId });
 
-        if(!allowedStatus.includes(paymentStatus)){
+        if (!payment) {
+            return res.status(404).json({
+                success: false,
+                message: "Payment not found for this order",
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Payment fetched successfully",
+            payment,
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
+
+// ==========================
+// Update Payment Status
+// ==========================
+const updatePaymentStatus = async (req, res) => {
+    try {
+        const { paymentId } = req.params;
+        const { paymentStatus, transactionId } = req.body;
+
+        if (!paymentStatus) {
             return res.status(400).json({
-                success:false,
-                message:"Invalid payment status !!",
+                success: false,
+                message: "Payment status is required",
+            });
+        }
+
+        // FIX: aligned enum with the Payment model
+        const allowedStatus = ["Pending", "Paid", "Failed", "Refunded"];
+
+        if (!allowedStatus.includes(paymentStatus)) {
+            return res.status(400).json({
+                success: false,
+                message: "Invalid payment status",
             });
         }
 
         const payment = await Payment.findById(paymentId);
 
-        if(!payment){
-
-              return res.status(400).json({
-                success:false,
-                message:"Payment does not found  !!",
+        if (!payment) {
+            return res.status(404).json({
+                success: false,
+                message: "Payment not found",
             });
-
         }
 
         payment.paymentStatus = paymentStatus;
 
-        if(transactionId){
-              payment.transactionId = transactionId;
-        }
-          await payment.save();
-
-
-          const order = await Order.findById(payment.order);
-        //   make payment automaticallly 
-
-        if(paymentStatus === "Paid"){
-            await createOrderNotification(
-                order.customer,
-                order._id,
-                "Payment Successfully ",
-                "Your payment has been completed successfully "
-            );
+        if (transactionId) {
+            payment.transactionId = transactionId;
         }
 
-        if(paymentStatus === "Failed"){
-            await createOrderNotification(
-                order.customer,
-                order._id,
-                "Payment Failed",
-                "Your Payment could not be completed"
-            );
+        await payment.save();
+
+        const order = await Order.findById(payment.order);
+
+        if (order) {
+            if (paymentStatus === "Paid") {
+                order.paymentStatus = "Paid";
+                await order.save();
+                await createOrderNotification(
+                    order.customer,
+                    order._id,
+                    "Payment Successful",
+                    "Your payment has been completed successfully"
+                );
+            }
+
+            if (paymentStatus === "Failed") {
+                await createOrderNotification(
+                    order.customer,
+                    order._id,
+                    "Payment Failed",
+                    "Your payment could not be completed"
+                );
+            }
+
+            if (paymentStatus === "Refunded") {
+                await createOrderNotification(
+                    order.customer,
+                    order._id,
+                    "Payment Refunded",
+                    "Your payment has been refunded"
+                );
+            }
         }
-
-
-        if(paymentStatus === "Refunded"){
-            await createOrderNotification(
-                order.customer,
-                order._id,
-                "Payment Refunded",
-                "Your Payment has been refunded"
-            );
-        }
-
 
         return res.status(200).json({
             success: true,
@@ -189,43 +182,38 @@ const updatePaymentStatus = async (req,res)=>{
             payment,
         });
 
-    }catch(error){
+    } catch (error) {
         return res.status(500).json({
-            success:false,
-            message:error.message,
+            success: false,
+            message: error.message,
         });
     }
-}
+};
 
+// ==========================
+// Refund Payment
+// ==========================
+const refundPayment = async (req, res) => {
+    try {
+        const { paymentId } = req.params;
 
-const refundPayment = async(req,res)=>{
-    try{
+        const payment = await Payment.findById(paymentId);
 
-    const 
-    {paymentId} = req.params;
-    const payment = await Payment.findById(paymentId);
+        if (!payment) {
+            return res.status(404).json({
+                success: false,
+                message: "Payment not found",
+            });
+        }
 
+        if (payment.paymentStatus === "Refunded") {
+            return res.status(400).json({
+                success: false,
+                message: "Payment has already been refunded",
+            });
+        }
 
-    if(!paymentId){
-        return res.status(404).json({
-            success:false,
-            message:"Payment does not found !!",
-        });
-    }
-
-    if(payment.paymentStatus === "Refunded"){
-
-        return res.status(400).json({
-
-
-            success:false,
-            message:"Payment already refunded !!",
-
-        });
-    }
-
-     payment.paymentStatus = "Refunded";
-
+        payment.paymentStatus = "Refunded";
         await payment.save();
 
         return res.status(200).json({
@@ -233,15 +221,18 @@ const refundPayment = async(req,res)=>{
             message: "Payment refunded successfully",
             payment,
         });
-    
-    }catch(error){
+
+    } catch (error) {
         return res.status(500).json({
-      success:false,
-      message:error.message,
+            success: false,
+            message: error.message,
         });
     }
-}
+};
 
 module.exports = {
-    createPayment,getPaymentById,updatePaymentStatus,refundPayment,
+    createPayment,
+    getPaymentById,
+    updatePaymentStatus,
+    refundPayment,
 };

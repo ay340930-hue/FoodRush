@@ -8,9 +8,11 @@ function Navbar() {
       <div>
         <Link to="/">Home</Link>
         <Link to="/restaurants">Restaurants</Link>
+          <Link to="/foods">Foods 🍕</Link>
         <Link to="/orders">Orders</Link>
         <Link to="/cart">Cart 🛒</Link>
         <Link to="/login">Login</Link>
+     
       </div>
     </nav>
   );

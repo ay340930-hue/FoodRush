@@ -1,6 +1,13 @@
+
+import { useNavigate } from "react-router-dom";
+
 function Home() {
+  const navigate = useNavigate();
+
   return (
     <main className="home">
+
+      {/* Hero Section */}
       <section className="hero-section">
         <div className="hero-content">
           <p className="hero-small">WELCOME TO FOODRUSH</p>
@@ -15,7 +22,9 @@ function Home() {
             Discover your favorite food from the best restaurants around you.
           </p>
 
-          <button>Explore Food 🍕</button>
+          <button onClick={() => navigate("/foods")}>
+            Explore Food 🍕
+          </button>
         </div>
 
         <div className="hero-image">
@@ -23,43 +32,80 @@ function Home() {
         </div>
       </section>
 
+      {/* Food Price Comparison Section */}
+      <section className="home-compare">
+        <div className="compare-content">
+          <p className="compare-small">SMART FOOD SHOPPING</p>
 
-<section className="categories">
-  <h2>Explore Categories</h2>
+          <h2>
+            Compare Food Prices,
+            <br />
+            Choose the Best Deal! 💰
+          </h2>
 
-  <div className="category-list">
-    <div className="category-card">
-      <span>🍕</span>
-      <p>Pizza</p>
-    </div>
+          <p>
+            Search your favourite dishes, discover restaurants
+            and compare listed menu prices in one place.
+          </p>
 
-    <div className="category-card">
-      <span>🍔</span>
-      <p>Burger</p>
-    </div>
+          <button onClick={() => navigate("/compare")}>
+            Compare Food Prices →
+          </button>
 
-    <div className="category-card">
-      <span>🍛</span>
-      <p>Indian</p>
-    </div>
+          <div className="compare-platforms">
+            <span>🍔 Swiggy</span>
+            <span>🍕 Zomato</span>
+            <span>🥗 Magicpin</span>
+          </div>
 
-    <div className="category-card">
-      <span>🍜</span>
-      <p>Chinese</p>
-    </div>
+          <small>
+            Platform selection is available in the comparison page.
+            Live platform prices are not connected yet.
+          </small>
+        </div>
 
-    <div className="category-card">
-      <span>🍰</span>
-      <p>Dessert</p>
-    </div>
+        <div className="compare-illustration">
+          <div className="compare-food-icon">🍱</div>
+          <div className="price-tag">₹ Best Price</div>
+        </div>
+      </section>
 
-    <div className="category-card">
-      <span>🥤</span>
-      <p>Drinks</p>
-    </div>
-  </div>
-</section>
+      {/* Categories Section */}
+      <section className="categories">
+        <h2>Explore Categories</h2>
 
+        <div className="category-list">
+          <div className="category-card">
+            <span>🍕</span>
+            <p>Pizza</p>
+          </div>
+
+          <div className="category-card">
+            <span>🍔</span>
+            <p>Burger</p>
+          </div>
+
+          <div className="category-card">
+            <span>🍛</span>
+            <p>Indian</p>
+          </div>
+
+          <div className="category-card">
+            <span>🍜</span>
+            <p>Chinese</p>
+          </div>
+
+          <div className="category-card">
+            <span>🍰</span>
+            <p>Dessert</p>
+          </div>
+
+          <div className="category-card">
+            <span>🥤</span>
+            <p>Drinks</p>
+          </div>
+        </div>
+      </section>
 
     </main>
   );

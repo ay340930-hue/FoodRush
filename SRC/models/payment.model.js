@@ -1,55 +1,41 @@
 const mongoose = require("mongoose");
-const Schema = mongoose.Schema;
 
+const paymentSchema = new mongoose.Schema(
+    {
+        order: {
+            type: mongoose.Schema.Types.ObjectId,
+            ref: "Order",
+            required: true,
+            unique: true,
+        },
 
-const paymentSchema = new Schema({
+        amount: {
+            type: Number,
+            required: true,
+            min: 0,
+        },
 
-    order:{
-        type:mongoose.Schema.Types.ObjectId,
-        ref:"order",
-        required:true,
-        unique:true,
+        paymentMethod: {
+            type: String,
+            enum: ["COD", "UPI", "Card"],
+            required: true,
+        },
 
+        paymentStatus: {
+            type: String,
+            enum: ["Pending", "Paid", "Failed", "Refunded"],
+            default: "Pending",
+        },
+
+        transactionId: {
+            type: String,
+            default: null,
+            trim: true,
+        },
     },
-
-    amount:{
-
-        type:Number,
-        required:true,
-        min:0
-
-    },
-
-    paymentMethod:{
-
-        type:String,
-        enum:["COD","ONLINE","CARD"],
-        required:true,
-        min:1,
-
-    },
-
-    paymentStatus:{
-
-        type:String,
-        enum:["PENDING","COMPLETED","FAILED"],
-          default: "Pending",
-  
-       
-
-    },
-    transactionId:{
-     type:String,
-     default:null,
-     trim:true,
-
-    },
-},
-{
-    timestamps:true,
-}
-
+    {
+        timestamps: true,
+    }
 );
-module.exports = {
-    paymentSchema,
-}
+
+module.exports = mongoose.model("Payment", paymentSchema);

@@ -1,152 +1,199 @@
 const Restaurant = require("../models/restaurant.model");
 
-async function createRestaurant(req,res){
+// ==========================
+// Create Restaurant
+// ==========================
+async function createRestaurant(req, res) {
+    try {
+        const {
+            name, email, phone, city, state, address,
+            pincode, image, cuisine, openingTime, closingTime,
+            rating, totalReviews, deliveryAvailable, isOpen,
+        } = req.body;
 
-    try{
-
-        const {name, email , phone,city,state , address, pincode, image, cuisine, openingTime, closingTime, rating, totalReviews, deliveryAvailable, isOpen, owner} = req.body;
-
-        if(!name 
-            || !email || !phone || !city || !state || !address || !pincode || !cuisine || !openingTime || !closingTime || !owner){
-            return res.status(400).json({message:"please Provide all required all fields !! "});
+        if (!name || !email || !phone || !city || !state || !address || !pincode || !cuisine || !openingTime || !closingTime) {
+            return res.status(400).json({
+                success: false,
+                message: "Please provide all required fields",
+            });
         }
 
-      const existingEmail = await Restaurant.findOne({email:email});
+        const existingEmail = await Restaurant.findOne({ email });
+        if (existingEmail) {
+            return res.status(400).json({
+                success: false,
+                message: "A restaurant with this email already exists",
+            });
+        }
 
+        const existingPhone = await Restaurant.findOne({ phone });
+        if (existingPhone) {
+            return res.status(400).json({
+                success: false,
+                message: "A restaurant with this phone number already exists",
+            });
+        }
 
-      if(existingEmail){
-
-        return res.status(400).json({message:" Restaurant with this email is already exist!!"});
-
-      }
-
-      const existingPhone = await Restaurant . findOne({phone:phone});
-
-      if(existingPhone){
-        return res.status(400).json({message : " Restaurant with this phone number is already exist!!"});
-
-      }
-
-      const restaurant = await Restaurant.create({
-        name,email,phone,city,state,address,pincode,image,cuisine,openingTime,closingTime,rating,totalReviews,deliveryAvailable,isOpen,owner,
-          // Logged in user becomes owner
+        const restaurant = await Restaurant.create({
+            name, email, phone, city, state, address,
+            pincode, image, cuisine, openingTime, closingTime,
+            rating, totalReviews, deliveryAvailable, isOpen,
+            // Logged-in user becomes the owner
             owner: req.user._id,
-      });
-   
+        });
+
         return res.status(201).json({
             success: true,
             message: "Restaurant created successfully",
             restaurant,
         });
 
-    }catch(error){
-
-  return  res.status(500).json({message:error.message});
-   
-
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
     }
 }
-async function getAllRestaurants(req,res){
-  try{
 
-    const restaurants = await Restaurant.find().populate("owner","name email phone ");
-   
+// ==========================
+// Get All Restaurants
+// ==========================
+async function getAllRestaurants(req, res) {
+    try {
+        const restaurants = await Restaurant.find().populate("owner", "name email phone");
 
-    return res.status(200).json({
-      success: true,
-      message: "Restaurants fetched successfully",
-      restaurants,
-    });
+        return res.status(200).json({
+            success: true,
+            message: "Restaurants fetched successfully",
+            count: restaurants.length,
+            restaurants,
+        });
 
-  }catch(error){
-    return res.status(500).json({message:error.message});
-  }
-}
- 
- //const { id } = req.params;
-
-async function getRestaurantById(req,res){
-  try{
-
-    const restaurants = await Restaurant.findById(id).populate("owner","name email phone ");
-    if(!restaurants){
-      return res.status(404).json({message:"No restaurants found with this id"});
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
     }
-
-    return res.status(200).json({
-      success: true,
-      message: "Restaurants fetched successfully",
-      restaurants,
-    });
-
-  }catch(error){
-    return res.status(500).json({message:error.message});
-  }
 }
 
-const updateRestaurant = async(req,res)=>{
+// ==========================
+// Get Restaurant by ID
+// ==========================
+async function getRestaurantById(req, res) {
+    try {
+        // FIX: was using `id` without extracting it from req.params
+        const { id } = req.params;
 
-try{
-const {id} = req.params;
+        const restaurant = await Restaurant.findById(id).populate("owner", "name email phone");
 
-const restaurant = await Restaurant.findById(id);
- 
-if(!restaurant){
-  return res.status(404).json({success: false,message:"Restaurant not found"});
+        if (!restaurant) {
+            return res.status(404).json({
+                success: false,
+                message: "Restaurant not found",
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Restaurant fetched successfully",
+            restaurant,
+        });
+
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+    }
 }
 
-if(restaurant.owner.toString() !== req.user._id.toString()&& req.user.role!=="admin"){
-  return res.status(403).json({success:false, message:"You are npt authorized to update this restaurant"});
-}
+// ==========================
+// Update Restaurant
+// ==========================
+const updateRestaurant = async (req, res) => {
+    try {
+        const { id } = req.params;
 
-const updatedRestaurant = await Restaurant.findByIdAndUpdate(id,req.body,{new:true,runValidators:true});
+        const restaurant = await Restaurant.findById(id);
 
+        if (!restaurant) {
+            return res.status(404).json({
+                success: false,
+                message: "Restaurant not found",
+            });
+        }
 
-return res.status(200).json({success:true,message:"Restaurant updated Successfully",restaurant:updatedRestaurant});
+        if (restaurant.owner.toString() !== req.user._id.toString() && req.user.role !== "admin") {
+            return res.status(403).json({
+                success: false,
+                message: "You are not authorized to update this restaurant",
+            });
+        }
 
+        const updatedRestaurant = await Restaurant.findByIdAndUpdate(
+            id,
+            req.body,
+            { new: true, runValidators: true }
+        );
 
+        return res.status(200).json({
+            success: true,
+            message: "Restaurant updated successfully",
+            restaurant: updatedRestaurant,
+        });
 
-}catch(error){
-  return res.status(500).json({message:error.message});
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
 
-}
+// ==========================
+// Delete Restaurant
+// ==========================
+const deleteRestaurant = async (req, res) => {
+    try {
+        const { id } = req.params;
 
+        const restaurant = await Restaurant.findById(id);
 
-}
+        if (!restaurant) {
+            return res.status(404).json({
+                success: false,
+                message: "Restaurant not found",
+            });
+        }
 
+        if (restaurant.owner.toString() !== req.user._id.toString() && req.user.role !== "admin") {
+            return res.status(403).json({
+                success: false,
+                message: "You are not authorized to delete this restaurant",
+            });
+        }
 
-const deleteRestaurant= async (req,res)=>{
-try{
+        await Restaurant.findByIdAndDelete(id);
 
-  const {id} = req.params;
-  const restaurant = await Restaurant.findById(id);
+        return res.status(200).json({
+            success: true,
+            message: "Restaurant deleted successfully",
+        });
 
- if(!restaurant){
-  return res.status(404).json({success:false,message:"Restaurant not found"});
- }
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: error.message,
+        });
+    }
+};
 
- if (
-    restaurant.owner.toString() !== req.user._id.toString() &&
-    req.user.role !== "admin"
-){
-res.status(403).json({success:false,message:"You are not authorize you can  not delete the restaurant"});
- }
-
- const deletedRestaurant = await Restaurant.findByIdAndDelete(id);
-
-res . status (201).json({success:true,message:"Now the restaurant deleted successfully !! ", restaurant: deletedRestaurant});
-
-}catch(error){
-
-  return res.status(500).json({
-        success: false,
-        message: "Server Error",
-        error: error.message,
-    });
-
-}
-
-
-}
-
-module.exports={createRestaurant, getAllRestaurants,getRestaurantById, updateRestaurant,deleteRestaurant};
+module.exports = {
+    createRestaurant,
+    getAllRestaurants,
+    getRestaurantById,
+    updateRestaurant,
+    deleteRestaurant,
+};

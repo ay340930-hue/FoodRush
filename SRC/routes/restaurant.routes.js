@@ -1,9 +1,12 @@
 const express = require("express");
-
 const router = express.Router();
 
 const {
-    createRestaurant,getAllRestaurants,getRestaurantById,updateRestaurant,deleteRestaurant
+    createRestaurant,
+    getAllRestaurants,
+    getRestaurantById,
+    updateRestaurant,
+    deleteRestaurant,
 } = require("../Controllers/restaurant.controller");
 
 const {
@@ -11,22 +14,21 @@ const {
     restrictTo,
 } = require("../middleware/auth.middleware");
 
-// Create Restaurant
+// Get all restaurants (public)
+router.get("/", getAllRestaurants);
+
+// Get restaurant by ID (public) — FIX: was missing this route
+router.get("/:id", getRestaurantById);
+
+// Create restaurant (restaurant role only)
 router.post(
     "/create",
     checkForAuthentication,
-    restrictTo(["restaurant"]),
+    restrictTo(["restaurant", "admin"]),
     createRestaurant
 );
 
-router.get(
-    "/login",
-    checkForAuthentication,
-    restrictTo(["restaurant"]),
-    createRestaurant
-);
-router.get("/", getAllRestaurants);
-
+// Update restaurant
 router.put(
     "/:id",
     checkForAuthentication,
@@ -34,11 +36,12 @@ router.put(
     updateRestaurant
 );
 
+// Delete restaurant
 router.delete(
     "/:id",
     checkForAuthentication,
     restrictTo(["restaurant", "admin"]),
-   deleteRestaurant
+    deleteRestaurant
 );
 
 module.exports = router;
