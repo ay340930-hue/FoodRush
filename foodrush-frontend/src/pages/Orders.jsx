@@ -9,7 +9,7 @@ function Orders() {
     const fetchOrders = async () => {
         try {
             const response = await fetch(
-                "http://localhost:4000/api/orders/myOrder",
+                "https://foodrush-ox6i.onrender.com/api/orders/myOrder",
                 {
                     method: "GET",
                     credentials: "include",

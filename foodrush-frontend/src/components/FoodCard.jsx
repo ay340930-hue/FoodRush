@@ -15,7 +15,7 @@ function FoodCard({ food }) {
     const handleAddToCart = async () => {
         try {
             const response = await fetch(
-                "http://localhost:4000/api/cart/add",
+                "https://foodrush-ox6i.onrender.com/api/cart/add",
                 {
                     method: "POST",
                     headers: {

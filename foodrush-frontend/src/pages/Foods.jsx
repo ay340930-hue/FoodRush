@@ -129,7 +129,7 @@ function Foods() {
             try {
 
                 const response = await fetch(
-                    "http://localhost:4000/api/foods"
+                    "https://foodrush-ox6i.onrender.com/api/foods"
                 );
 
                 const data = await response.json();
@@ -179,7 +179,7 @@ function Foods() {
             setComparisonResults([]);
 
             const response = await fetch(
-                `http://localhost:4000/api/compare/dishes?q=${encodeURIComponent(
+                `https://foodrush-ox6i.onrender.com/api/compare/dishes?q=${encodeURIComponent(
                     search.trim()
                 )}&limit=60&offset=0`
             );

@@ -197,7 +197,7 @@ function Compare() {
       setError("");
       setDishes([]);
 
-      const url = `http://localhost:4000/api/compare/dishes?q=${encodeURIComponent(
+      const url = `https://foodrush-ox6i.onrender.com/api/compare/dishes?q=${encodeURIComponent(
         search.trim()
       )}&city=ghaziabad`;
 

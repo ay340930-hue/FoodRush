@@ -16,7 +16,7 @@ function Cart() {
         const fetchCart = async () => {
             try {
                 const response = await fetch(
-                    "http://localhost:4000/api/cart/",
+                    "https://foodrush-ox6i.onrender.com/api/cart/",
                     {
                         method: "GET",
                         credentials: "include",
@@ -79,7 +79,7 @@ function Cart() {
     const updateQuantity = async (foodId, quantity) => {
         try {
             const response = await fetch(
-                `http://localhost:4000/api/cart/update/${foodId}`,
+                `https://foodrush-ox6i.onrender.com/api/cart/update/${foodId}`,
                 {
                     method: "PATCH",
                     headers: {
@@ -112,7 +112,7 @@ function Cart() {
     const removeFromCart = async (foodId) => {
         try {
             const response = await fetch(
-                `http://localhost:4000/api/cart/remove/${foodId}`,
+                `https://foodrush-ox6i.onrender.com/api/cart/remove/${foodId}`,
                 {
                     method: "DELETE",
                     credentials: "include",

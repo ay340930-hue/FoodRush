@@ -18,7 +18,7 @@ function Login() {
 
     try {
       const response = await fetch(
-        "http://localhost:4000/api/auth/login",
+        "https://foodrush-ox6i.onrender.com/api/auth/login",
         {
           method: "POST",
 

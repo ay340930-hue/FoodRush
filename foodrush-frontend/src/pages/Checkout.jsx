@@ -35,7 +35,7 @@ function Checkout() {
 
         try {
             const response = await fetch(
-                "http://localhost:4000/api/orders/checkout",
+                "https://foodrush-ox6i.onrender.com/api/orders/checkout",
                 {
                     method: "POST",
 
